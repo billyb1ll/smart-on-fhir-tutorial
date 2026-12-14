@@ -32,8 +32,8 @@
           var lname = '';
 
           if (typeof patient.name[0] !== 'undefined') {
-            fname = patient.name[0].given.join(' ');
-            lname = patient.name[0].family.join(' ');
+            fname = Array.isArray(patient.name[0].given) ? patient.name[0].given.join(' ') : (patient.name[0].given || '');
+            lname = Array.isArray(patient.name[0].family) ? patient.name[0].family.join(' ') : (patient.name[0].family || '');
           }
 
           var height = byCodes('8302-2');
@@ -89,6 +89,7 @@
   function getBloodPressureValue(BPObservations, typeOfPressure) {
     var formattedBPObservations = [];
     BPObservations.forEach(function(observation){
+      if (!observation.component) { return; }
       var BP = observation.component.find(function(component){
         return component.code.coding.find(function(coding) {
           return coding.code == typeOfPressure;
